@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solapur City Bus Live Schedule | SMT PM e-Bus Sewa</title>
+  <meta name="description" content="Live Solapur City Bus (SMT) & PM e-Bus Sewa schedule with real-time clock, upcoming departure countdowns, stops, colleges, and hospitals." />
+  <style>
+    :root {
+      --primary: #ea580c;
+      --primary-dark: #c2410c;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --urban-bg: #eff6ff;
+      --urban-text: #1d4ed8;
+      --rural-bg: #f0fdf4;
+      --rural-text: #15803d;
+      --shift-bg: #fff7ed;
+      --live-soon-bg: #ecfdf5;
+      --live-soon-border: #86efac;
+      --live-soon-text: #15803d;
+      --live-now-bg: #fffbeb;
+      --live-now-border: #fcd34d;
+      --live-now-text: #b45309;
+      --return-text: #0369a1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #ea580c, #9a3412);
+      color: #fff;
+      padding: 1.5rem 1rem 2rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    h1 { font-size: 1.45rem; font-weight: 700; }
+    .subtitle { font-size: 0.9rem; opacity: 0.92; margin-top: 0.25rem; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .clock-pill {
+      background: rgba(15, 23, 42, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      display: inline-block;
+      animation: livePulse 1.5s infinite ease-in-out;
+    }
+
+    .lang-btn {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.4);
+      color: #fff;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .lang-btn:hover { background: rgba(255,255,255,0.28); transform: translateY(-1px); }
+
+    .badges {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.9rem;
+    }
+    .badge {
+      background: rgba(0,0,0,0.22);
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+
+    .controls {
+      margin-top: -1.1rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      box-shadow: 0 4px 16px rgba(15,23,42,0.06);
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      font-size: 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .tab {
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      color: var(--text);
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab:hover { background: #e2e8f0; }
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .count { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin: 1.25rem 0 2rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      animation: cardFadeIn 0.35s ease both;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15,23,42,0.08);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .right-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .swap-btn {
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      color: var(--primary-dark);
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .swap-btn:hover { background: #ffedd5; }
+    .swap-btn:active { transform: scale(0.96); }
+
+    .est-note {
+      margin-top: 0.5rem;
+      font-size: 0.78rem;
+      color: var(--return-text);
+    }
+
+    .route-pill {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      margin-right: 0.35rem;
+    }
+
+    .type-pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+    }
+    .type-urban { background: var(--urban-bg); color: var(--urban-text); }
+    .type-rural { background: var(--rural-bg); color: var(--rural-text); }
+
+    .bus-count {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 0.22rem 0.55rem;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .route-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-top: 0.55rem;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.2rem;
+    }
+
+    .way-svg {
+      display: inline-block;
+      color: var(--primary-dark);
+      vertical-align: -1px;
+      margin: 0 2px;
+      flex-shrink: 0;
+      animation: arrowNudge 2.2s infinite ease-in-out;
+    }
+
+    .stops {
+      margin-top: 0.55rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .stops strong { color: var(--text); }
+
+    .live-banner {
+      margin-top: 0.85rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .live-soon {
+      background: var(--live-soon-bg);
+      border: 1px solid var(--live-soon-border);
+      color: var(--live-soon-text);
+      animation: soonBlink 1.8s infinite ease-in-out;
+    }
+    .live-now {
+      background: var(--live-now-bg);
+      border: 1px solid var(--live-now-border);
+      color: var(--live-now-text);
+      animation: nowBlink 1s infinite ease-in-out;
+    }
+    .live-later {
+      background: var(--shift-bg);
+      border: 1px solid #fed7aa;
+      color: var(--primary-dark);
+    }
+
+    .status-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .live-soon .status-dot {
+      background: #16a34a;
+      animation: livePulse 1.4s infinite ease-in-out;
+    }
+    .live-now .status-dot {
+      background: #d97706;
+      animation: livePulse 0.8s infinite ease-in-out;
+    }
+
+    .schedule-list {
+      margin-top: 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .time-chip {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 0.35rem 0.6rem;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: transform 0.15s ease;
+    }
+    .time-chip.upcoming {
+      background: var(--live-soon-bg);
+      border-color: var(--live-soon-border);
+      color: var(--live-soon-text);
+      font-weight: 700;
+    }
+    .time-chip.next-up {
+      animation: chipPulse 1.8s infinite ease-in-out;
+    }
+    .time-chip.departing {
+      background: var(--live-now-bg);
+      border-color: var(--live-now-border);
+      color: var(--live-now-text);
+      font-weight: 700;
+      animation: nowBlink 1s infinite ease-in-out;
+    }
+    .time-chip.passed {
+      opacity: 0.55;
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(1.3); }
+    }
+
+    @keyframes soonBlink {
+      0%, 100% {
+        background-color: #ecfdf5;
+        box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.25);
+      }
+      50% {
+        background-color: #d1fae5;
+        box-shadow: 0 0 0 5px rgba(22, 163, 74, 0);
+      }
+    }
+
+    @keyframes nowBlink {
+      0%, 100% {
+        background-color: #fffbeb;
+        box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.35);
+      }
+      50% {
+        background-color: #fef3c7;
+        box-shadow: 0 0 0 6px rgba(217, 119, 6, 0);
+      }
+    }
+
+    @keyframes chipPulse {
+      0%, 100% { transform: scale(1); border-color: #86efac; }
+      50% { transform: scale(1.03); border-color: #22c55e; }
+    }
+
+    @keyframes arrowNudge {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(2.5px); }
+    }
+
+    @keyframes cardFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 0 2.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--primary-dark); text-decoration: none; font-weight: 600; }
+    footer a:hover { text-decoration: underline; }
+    .empty { text-align: center; padding: 2.5rem 1rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="top-bar">
+      <div>
+        <h1 id="siteTitle">Solapur City Bus Live Schedule</h1>
+        <p class="subtitle" id="siteSubtitle">SMT & PM e-Bus Sewa • Live Departures, Stops, Colleges & Hospitals</p>
+      </div>
+      <div class="header-actions">
+        <div class="clock-pill" id="liveClock"><span class="live-dot"></span><span id="liveClockText">--:--:--</span></div>
+        <button class="lang-btn" id="langToggle" onclick="toggleLang()">मराठी</button>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge" id="badgeShifts">Shifts: 6:00 AM – 2:00 PM & 2:00 PM – 10:00 PM</span>
+      <span class="badge" id="badgeFare">Fare: ₹10 – ₹65</span>
+      <span class="badge" id="badgeRoutes">16 Two-Way Routes • Live Countdowns</span>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="controls">
+    <input
+      type="text"
+      id="searchBox"
+      class="search-input"
+      placeholder="Search route no., stop, college, hospital (e.g., 7, 8, 30, 41, 65, Gharkul, Railway Station, WIT)..."
+      oninput="renderRoutes()"
+    />
+    <div class="filter-row">
+      <div class="tabs">
+        <button class="tab active" data-filter="all" onclick="setFilter('all', this)" id="tabAll">All (16)</button>
+        <button class="tab" data-filter="urban" onclick="setFilter('urban', this)" id="tabUrban">Urban (9)</button>
+        <button class="tab" data-filter="rural" onclick="setFilter('rural', this)" id="tabRural">Rural (7)</button>
+      </div>
+      <span class="count" id="resultCount"></span>
+    </div>
+  </section>
+
+  <section class="grid" id="routeGrid"></section>
+
+  <footer>
+    <p id="disclaimer">
+      <strong>Note:</strong> Live countdowns compare your current device time against scheduled departure times from the SMC Transport Department PM e-Bus Sewa schedule chart (with estimated mid-cycle turnaround times for reverse trips). Timings may vary with traffic or operational adjustments.
+    </p>
+    <p style="margin-top:0.5rem;">
+      Official Portal: <a href="https://www.solapurcorporation.gov.in/smc/transport_dept_english" target="_blank" rel="noopener">SMC Transport Department</a> •
+      Encyclopedia: <a href="https://en.wikipedia.org/wiki/Solapur_Municipal_Transport" target="_blank" rel="noopener">Wikipedia – Solapur Municipal Transport</a>
+    </p>
+  </footer>
+</main>
+
+<script>
+  let currentLang = "en";
+  let currentFilter = "all";
+  const reversedState = {};
+
+  const WAY_ICON = `<svg class="way-svg" viewBox="0 0 20 14" width="16" height="12" aria-hidden="true"><path d="M4 2L1 5l3 3V6h12v2l3-3-3-3v2H4V2z" fill="currentColor"/></svg>`;
+
+  const routes = [
+    {
+      no: "7",
+      type: "urban",
+      buses: 1,
+      fromEn: "Chhatrapati Shivaji Maharaj Chowk",
+      toEn: "Prahlad Nagar",
+      fromMr: "छ. शिवाजी चौक",
+      toMr: "प्रल्हाद नगर",
+      stopsEn: [
+        "Shivaji Chowk", "Lucky Chowk", "Park Stadium (near Siddheshwar Temple)",
+        "Rang Bhavan (Collectorate/ZP)", "Dak Bungalow", "ITI", "Nehru Nagar",
+        "Saiful (D.H.B. Soni College)", "Om Garjana Chowk", "Prahlad Nagar"
+      ],
+      stopsMr: [
+        "शिवाजी चौक", "लकी चौक", "पार्क स्टेडियम", "रंग भवन", "डाक बंगला",
+        "ITI", "नेहरू नगर", "सैफुल", "ओम गर्जना चौक", "प्रल्हाद नगर"
+      ],
+      departures24: ["06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00"],
+      returnDepartures24: ["07:00", "09:00", "11:00", "13:00", "15:00", "17:00", "19:00", "21:00"]
+    },
+    {
+      no: "8",
+      type: "urban",
+      buses: 2,
+      fromEn: "Kontam Chowk",
+      toEn: "Shivshahi Sakhar Karkhana",
+      fromMr: "कोंतम चौक",
+      toMr: "शिवशाही साखर कारखाना",
+      stopsEn: [
+        "Kontam Chowk", "Balives", "Shivaji Chowk (Central Bus Stand)", "Lucky Chowk",
+        "Rang Bhavan", "Dak Bungalow", "Hotgi Naka", "Asra (Hotgi Road, near Solapur Airport)",
+        "Majrewadi", "Hatture Vasti", "Shivshahi Sakhar Karkhana"
+      ],
+      stopsMr: [
+        "कोंतम चौक", "बाळीवेस", "शिवाजी चौक", "लकी चौक", "रंग भवन",
+        "डाक बंगला", "होटगी नाका", "आसरा", "मजरेवाडी", "हत्तुरे वस्ती", "शिवशाही साखर कारखाना"
+      ],
+      departures24: [
+        "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00",
+        "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00"
+      ],
+      returnDepartures24: [
+        "07:00", "08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00",
+        "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00"
+      ]
+    },
+    {
+      no: "8F",
+      type: "urban",
+      buses: 1,
+      fromEn: "Kontam Chowk",
+      toEn: "Subhash Nagar (via Renuka Nagar)",
+      fromMr: "कोंतम चौक",
+      toMr: "सुभाष नगर (रेणुकानगर मार्गे)",
+      stopsEn: [
+        "Kontam Chowk", "Lucky Chowk", "Rang Bhavan", "Dak Bungalow",
+        "Hotgi Naka", "Asra (near Solapur Airport road)", "Renuka Nagar", "Bombay Park", "Subhash Nagar"
+      ],
+      stopsMr: [
+        "कोंतम चौक", "लकी चौक", "रंग भवन", "डाक बंगला",
+        "होटगी नाका", "आसरा", "रेणुका नगर", "बॉम्बे पार्क", "सुभाष नगर"
+      ],
+      departures24: ["06:30", "08:30", "10:30", "12:30", "14:30", "16:30", "18:30", "20:30"],
+      returnDepartures24: ["07:30", "09:30", "11:30", "13:30", "15:30", "17:30", "19:30", "21:30"]
+    },
+    {
+      no: "22",
+      type: "urban",
+      buses: 1,
+      fromEn: "Rajendra Chowk",
+      toEn: "Pratap Nagar (via Rajaswanagar)",
+      fromMr: "राजेंद्र चौक",
+      toMr: "प्रताप नगर (राजस्व नगर मार्गे)",
+      stopsEn: [
+        "Rajendra Chowk", "Balives", "Shivaji Chowk (Central Bus Stand)", "Lucky Chowk",
+        "Park Stadium", "Rang Bhavan", "Dak Bungalow", "ITI", "Indira/Ramling Nagar",
+        "Nirmiti Nagar", "New RTO", "Rajaswanagar", "Pratap Nagar"
+      ],
+      stopsMr: [
+        "राजेंद्र चौक", "बाळीवेस", "शिवाजी चौक", "लकी चौक", "पार्क स्टेडियम",
+        "रंग भवन", "डाक बंगला", "ITI", "इंदिरा/रामलिंग नगर", "निर्मिती नगर", "नवीन RTO", "राजस्व नगर", "प्रताप नगर"
+      ],
+      departures24: ["06:45", "08:45", "10:45", "12:45", "14:45", "16:45", "18:45", "20:45"],
+      returnDepartures24: ["07:45", "09:45", "11:45", "13:45", "15:45", "17:45", "19:45", "21:45"]
+    },
+    {
+      no: "30",
+      type: "urban",
+      buses: 1,
+      fromEn: "Railway Station",
+      toEn: "Sunil Nagar (Vinayak Nagar)",
+      fromMr: "रेल्वे स्टेशन",
+      toMr: "सुनील नगर (विनायक नगर)",
+      stopsEn: [
+        "Railway Station", "Bhaiya Chowk", "Shivaji Chowk (Central Bus Stand)", "Kanna Chowk",
+        "Government Polytechnic", "WIT Engineering College", "Walchand Arts & Science", "HNCC",
+        "Ashok Chowk", "Gentyal Talkies", "Nilam Nagar", "Vinayak Nagar"
+      ],
+      stopsMr: [
+        "रेल्वे स्टेशन", "भैय्या चौक", "शिवाजी चौक", "कन्ना चौक", "शासकीय तंत्रनिकेतन",
+        "WIT / वालचंद कॉलेज", "अशोक चौक", "गेंट्याल टॉकीज", "नीलम नगर", "विनायक नगर"
+      ],
+      departures24: ["05:45", "07:45", "09:45", "11:45", "13:45", "15:45", "17:45", "19:45"],
+      returnDepartures24: ["06:45", "08:45", "10:45", "12:45", "14:45", "16:45", "18:45", "20:45"]
+    },
+    {
+      no: "41",
+      type: "urban",
+      buses: 1,
+      fromEn: "Railway Station",
+      toEn: "Juna Vidi Gharkul",
+      fromMr: "रेल्वे स्टेशन",
+      toMr: "जुना विडी घरकुल",
+      stopsEn: [
+        "Railway Station", "Shivaji Chowk (Central Bus Stand)", "Balives",
+        "Kanna Chowk (near Siddheshwar Women's Polytechnic)", "Market Yard",
+        "Sagar Chowk", "Laxmi Chowk", "Sambhajirao Shinde School", "Juna Vidi Gharkul"
+      ],
+      stopsMr: [
+        "रेल्वे स्टेशन", "शिवाजी चौक", "बाळीवेस", "कन्ना चौक", "मार्केट यार्ड",
+        "सागर चौक", "लक्ष्मी चौक", "संभाजीराव शिंदे शाळा", "जुना विडी घरकुल"
+      ],
+      departures24: ["06:30", "08:30", "10:30", "12:30", "14:30", "16:30", "18:30", "20:30"],
+      returnDepartures24: ["07:30", "09:30", "11:30", "13:30", "15:30", "17:30", "19:30", "21:30"]
+    },
+    {
+      no: "47",
+      type: "urban",
+      buses: 1,
+      fromEn: "Rajendra Chowk",
+      toEn: "Dnyaneshwar Nagar",
+      fromMr: "राजेंद्र चौक",
+      toMr: "ज्ञानेश्वर नगर",
+      stopsEn: [
+        "Rajendra Chowk", "Kontam Chowk", "Samrat Chowk (near S.E.S. Polytechnic)",
+        "Shivaji Chowk (Central Bus Stand)", "Lucky Chowk", "Park Stadium", "Rang Bhavan",
+        "Dak Bungalow", "ITI", "Nehru Nagar", "Bharati Vidyapeeth", "D. Pharmacy College",
+        "Paani Tanki", "Ruby Nagar", "Dnyaneshwar Nagar"
+      ],
+      stopsMr: [
+        "राजेंद्र चौक", "कोंतम चौक", "सम्राट चौक", "शिवाजी चौक", "लकी चौक",
+        "पार्क स्टेडियम", "रंग भवन", "डाक बंगला", "ITI", "नेहरू नगर",
+        "भारती विद्यापीठ", "डी. फार्मसी कॉलेज", "पाणी टाकी", "रुबी नगर", "ज्ञानेश्वर नगर"
+      ],
+      departures24: ["06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00"],
+      returnDepartures24: ["07:00", "09:00", "11:00", "13:00", "15:00", "17:00", "19:00", "21:00"]
+    },
+    {
+      no: "57",
+      type: "urban",
+      buses: 1,
+      fromEn: "Railway Station",
+      toEn: "Desai Nagar",
+      fromMr: "रेल्वे स्टेशन",
+      toMr: "देसाई नगर",
+      stopsEn: [
+        "Railway Station", "Shivaji Chowk (Central Bus Stand)", "Kanna Chowk",
+        "Ashok Chowk (near Walchand Colleges & Markandeya Hospital)", "Gentyal Talkies",
+        "70 Feet Road (near Akkalkot Rd MIDC)", "Kumtha Naka", "Lata Nagar", "Tai Chowk", "Desai Nagar"
+      ],
+      stopsMr: [
+        "रेल्वे स्टेशन", "शिवाजी चौक", "कन्ना चौक", "अशोक चौक", "गेंट्याल टॉकीज",
+        "७० फुट रोड", "कुमठा नाका", "लता नगर", "ताई चौक", "देसाई नगर"
+      ],
+      departures24: ["06:45", "08:45", "10:45", "12:45", "14:45", "16:45", "18:45", "20:45"],
+      returnDepartures24: ["07:45", "09:45", "11:45", "13:45", "15:45", "17:45", "19:45", "21:45"]
+    },
+    {
+      no: "59",
+      type: "urban",
+      buses: 1,
+      fromEn: "Railway Station",
+      toEn: "Dahitane (via Shelgi & Mitra Nagar)",
+      fromMr: "रेल्वे स्टेशन",
+      toMr: "दहीटणे (शेळगी, मित्र नगर मार्गे)",
+      stopsEn: [
+        "Railway Station", "Bhaiya Chowk", "Shivaji Chowk (Central Bus Stand)", "Balives",
+        "Kontam Chowk", "Kanna Chowk", "Dayanand College (near Siddheshwar Women's Polytechnic & Engg.)",
+        "Shelgi", "Mitra Nagar", "Dahitane"
+      ],
+      stopsMr: [
+        "रेल्वे स्टेशन", "भैय्या चौक", "शिवाजी चौक", "बाळीवेस", "कोंतम चौक",
+        "कन्ना चौक", "दयानंद कॉलेज", "शेळगी", "मित्र नगर", "दहीटणे"
+      ],
+      departures24: ["06:15", "08:15", "10:15", "12:15", "14:15", "16:15", "18:15", "20:15"],
+      returnDepartures24: ["07:15", "09:15", "11:15", "13:15", "15:15", "17:15", "19:15", "21:15"]
+    },
+    {
+      no: "55",
+      type: "rural",
+      buses: 1,
+      fromEn: "Kontam Chowk",
+      toEn: "Kasegaon",
+      fromMr: "कोंतम चौक",
+      toMr: "कासेगांव",
+      stopsEn: [
+        "Kontam Chowk", "Kumbhar Ves", "Tuljapur Naka", "N. K. Orchid College of Engineering",
+        "Hipparaga Foot Road", "Hagalur", "Ule Gaon", "Kasegaon"
+      ],
+      stopsMr: [
+        "कोंतम चौक", "कुंभार वेस", "तुळजापूर नाका", "ऑर्किड इंजिनिअरिंग कॉलेज",
+        "हिप्परगा फुट रस्ता", "हगलूर", "उळे गांव", "कासेगांव"
+      ],
+      departures24: ["06:15", "08:15", "10:15", "12:15", "14:15", "16:15", "18:15", "20:15"],
+      returnDepartures24: ["07:15", "09:15", "11:15", "13:15", "15:15", "17:15", "19:15", "21:15"]
+    },
+    {
+      no: "65",
+      type: "rural",
+      buses: 2,
+      fromEn: "Chhatrapati Shivaji Maharaj Chowk",
+      toEn: "Chandramauli Vasahat, Mohol",
+      fromMr: "छ. शिवाजी चौक",
+      toMr: "चंद्रमौळी वसाहत, मोहोळ",
+      stopsEn: [
+        "Shivaji Chowk", "Bale (Bale Railway Station)", "Shivaji Nagar",
+        "Kegaon (MIT Vishwaprayag Univ & Sinhgad Engg.)", "Solapur University (PAHSU)",
+        "Chincholikati MIDC", "Pakni", "Sawaleshwar Phata", "Lamboti", "Wadwal Phata",
+        "Chandramauli Vasahat", "Mohol"
+      ],
+      stopsMr: [
+        "शिवाजी चौक", "बाळे", "शिवाजी नगर", "केगांव (MIT / सिंहगड कॉलेज)",
+        "सोलापूर विद्यापीठ", "चिंचोली MIDC", "पाकणी", "सावळेश्वर फाटा",
+        "लांबोटी", "वडवळ फाटा", "चंद्रमौळी वसाहत", "मोहोळ"
+      ],
+      departures24: [
+        "06:15", "07:00", "08:45", "09:30", "11:15", "12:00",
+        "13:15", "14:15", "15:45", "16:45", "18:15", "19:15"
+      ],
+      returnDepartures24: [
+        "07:30", "08:15", "10:00", "10:45", "12:30", "13:15",
+        "14:30", "15:30", "17:00", "18:00", "19:30", "20:30"
+      ]
+    },
+    {
+      no: "70",
+      type: "rural",
+      buses: 1,
+      fromEn: "Railway Station",
+      toEn: "Musti",
+      fromMr: "रेल्वे स्टेशन",
+      toMr: "मुस्ती",
+      stopsEn: [
+        "Railway Station", "Shivaji Chowk", "Samrat Chowk (near S.E.S. Polytechnic)",
+        "Kumbhar Ves", "Market Yard", "Doddi Phata", "Boramani", "Tandulwadi Gaon", "Musti"
+      ],
+      stopsMr: [
+        "रेल्वे स्टेशन", "शिवाजी चौक", "सम्राट चौक", "कुंभार वेस",
+        "मार्केट यार्ड", "दोड्डी फाटा", "बोरामणी", "तांदुळवाडी गांव", "मुस्ती"
+      ],
+      departures24: ["06:15", "08:45", "11:15", "12:45", "15:15", "17:45"],
+      returnDepartures24: ["07:30", "10:00", "14:00", "16:30", "19:00"]
+    },
+    {
+      no: "72",
+      type: "rural",
+      buses: 1,
+      fromEn: "Rajendra Chowk",
+      toEn: "Mardi Yamai Mandir",
+      fromMr: "राजेंद्र चौक",
+      toMr: "मार्डी यमाई मंदिर",
+      stopsEn: [
+        "Rajendra Chowk", "Shivaji Chowk", "Bale (Bale Railway Station)", "Ambika Nagar",
+        "Khed Phata (Swami Vivekanand Institute)", "Bhogaon (Just Bounce Park)",
+        "Wanegaon", "Mardi", "Yamai Mandir"
+      ],
+      stopsMr: [
+        "राजेंद्र चौक", "शिवाजी चौक", "बाळे", "अंबिका नगर", "खेड फाटा (स्वामी विवेकानंद कॉलेज)",
+        "भोगांव (जस्ट बाउन्स पार्क)", "वाणेगांव", "मार्डी", "यमाई मंदिर"
+      ],
+      departures24: ["06:30", "08:00", "10:30", "13:30", "16:00", "18:30"],
+      returnDepartures24: ["07:15", "09:15", "11:45", "14:45", "17:15", "19:45"]
+    },
+    {
+      no: "73F",
+      type: "rural",
+      buses: 1,
+      fromEn: "Chhatrapati Shivaji Maharaj Chowk",
+      toEn: "Vinchur (via Mandrup)",
+      fromMr: "छ. शिवाजी चौक",
+      toMr: "विंचूर (मंद्रूप मार्गे)",
+      stopsEn: [
+        "Shivaji Chowk", "Railway Station", "Dak Bungalow", "ITI",
+        "Saiful (D.H.B. Soni College)", "A. G. Patil Institute of Technology",
+        "Soregaon (near V.V.P. Engg.)", "Hattur Phata", "Wadkabale", "13 Mile",
+        "Mandrup", "Malkavthe Phata", "Nimbargi", "Shankar Nagar", "Vinchur"
+      ],
+      stopsMr: [
+        "शिवाजी चौक", "रेल्वे स्टेशन", "डाक बंगला", "ITI", "सैफुल",
+        "ए. जी. पाटील कॉलेज", "सोरेगाव", "हत्तूर फाटा", "वडकबाळ", "१३ मैल",
+        "मंद्रूप", "माळकवठे फाटा", "निंबर्गी", "शंकर नगर", "विंचूर"
+      ],
+      departures24: ["06:15", "09:45", "12:45", "16:00"],
+      returnDepartures24: ["08:00", "11:15", "14:15", "17:45"]
+    },
+    {
+      no: "91",
+      type: "rural",
+      buses: 1,
+      fromEn: "Chhatrapati Shivaji Maharaj Chowk",
+      toEn: "Kudalsangam",
+      fromMr: "छ. शिवाजी चौक",
+      toMr: "कुडलसंगम",
+      stopsEn: [
+        "Shivaji Chowk", "Railway Station", "Dak Bungalow", "ITI",
+        "Saiful (D.H.B. Soni College)", "Soregaon", "Hattur Phata", "Wadkabale",
+        "13 Mile", "Nandani", "Takali", "Barud", "Hattarsang Gaon", "Kudalsangam Mandir"
+      ],
+      stopsMr: [
+        "शिवाजी चौक", "रेल्वे स्टेशन", "डाक बंगला", "ITI", "सैफुल",
+        "सोरेगाव", "हत्तूर फाटा", "वडकबाळ", "१३ मैल", "नांदणी",
+        "टाकळी", "बरुड", "हत्तरसंग गांव", "कुडलसंगम मंदिर"
+      ],
+      departures24: ["06:00", "10:15", "13:45", "17:00"],
+      returnDepartures24: ["08:00", "12:00", "15:15", "18:45"]
+    },
+    {
+      no: "96",
+      type: "rural",
+      buses: 1,
+      fromEn: "Rajendra Chowk",
+      toEn: "Wadala (via Nanaj)",
+      fromMr: "राजेंद्र चौक",
+      toMr: "वडाळा (नान्नज मार्गे)",
+      stopsEn: [
+        "Rajendra Chowk", "Shivaji Chowk", "Bale (Bale Railway Station)", "Ambika Nagar",
+        "Khed Phata (Swami Vivekanand Institute)", "Gulvanchi Gaon", "Karanba",
+        "Akolikati Phata", "Nannaj Gaon", "Wadala"
+      ],
+      stopsMr: [
+        "राजेंद्र चौक", "शिवाजी चौक", "बाळे", "अंबिका नगर", "खेड फाटा",
+        "गुळवंची गांव", "कारंबा", "आकोलीकाटी फाटा", "नान्नज गांव", "वडाळा"
+      ],
+      departures24: ["06:15", "08:45", "11:15", "14:15", "16:45", "19:15"],
+      returnDepartures24: ["07:30", "10:00", "12:30", "15:30", "18:00", "20:30"]
+    }
+  ];
+
+  function toggleDirection(routeNo) {
+    reversedState[routeNo] = !reversedState[routeNo];
+    renderRoutes();
+  }
+
+  function parseTimeToMinutes(time24) {
+    const [h, m] = time24.split(":").map(Number);
+    return h * 60 + m;
+  }
+
+  function format12Hour(time24) {
+    const [h, m] = time24.split(":").map(Number);
+    const period = h >= 12 ? "PM" : "AM";
+    const hour12 = h % 12 === 0 ? 12 : h % 12;
+    return `${hour12}:${String(m).padStart(2, "0")} ${period}`;
+  }
+
+  function updateClock() {
+    const now = new Date();
+    const formatted = now.toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true
+    });
+    const label = currentLang === "en" ? `Live Time: ${formatted}` : `सध्याची वेळ: ${formatted}`;
+    const clockTextEl = document.getElementById("liveClockText");
+    if (clockTextEl) clockTextEl.textContent = label;
+  }
+
+  function getNextDepartureInfo(departures24, now) {
+    const nowTotalSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+
+    for (const time24 of departures24) {
+      const targetSec = parseTimeToMinutes(time24) * 60;
+      const diffSec = targetSec - nowTotalSec;
+      const diffMin = Math.ceil(diffSec / 60);
+
+      if (diffSec >= -30 && diffSec <= 30) {
+        return {
+          status: "now",
+          nextTime24: time24,
+          text: currentLang === "en"
+            ? `Departing now (${format12Hour(time24)})`
+            : `आत्ता सुटत आहे (${format12Hour(time24)})`
+        };
+      }
+      if (diffSec > 30) {
+        return {
+          status: diffMin <= 15 ? "soon" : "later",
+          nextTime24: time24,
+          text: currentLang === "en"
+            ? `Coming in ${diffMin} min • ${format12Hour(time24)}`
+            : `${diffMin} मिनिटांत येत आहे • ${format12Hour(time24)}`
+        };
+      }
+    }
+
+    return {
+      status: "later",
+      nextTime24: null,
+      text: currentLang === "en"
+        ? "No more departures today"
+        : "आजच्या उर्वरित फेऱ्या पूर्ण झाल्या"
+    };
+  }
+
+  function getChipState(time24, now, nextTime24) {
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const targetMin = parseTimeToMinutes(time24);
+    const diff = targetMin - nowMin;
+
+    if (diff === 0) {
+      return {
+        cls: "time-chip departing",
+        tag: currentLang === "en" ? "Departing now" : "आत्ता"
+      };
+    }
+    if (diff > 0) {
+      const isNext = time24 === nextTime24;
+      return {
+        cls: isNext ? "time-chip upcoming next-up" : "time-chip upcoming",
+        tag: currentLang === "en" ? `in ${diff}m` : `${diff} मि.`
+      };
+    }
+    return {
+      cls: "time-chip passed",
+      tag: currentLang === "en" ? "Passed" : "गेली"
+    };
+  }
+
+  function setFilter(filter, btnEl) {
+    currentFilter = filter;
+    document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+    btnEl.classList.add("active");
+    renderRoutes();
+  }
+
+  function toggleLang() {
+    currentLang = currentLang === "en" ? "mr" : "en";
+    const isMr = currentLang === "mr";
+
+    document.getElementById("langToggle").textContent = isMr ? "English" : "मराठी";
+    document.getElementById("siteTitle").textContent = isMr
+      ? "सोलापूर शहर बस लाइव्ह वेळापत्रक"
+      : "Solapur City Bus Live Schedule";
+    document.getElementById("siteSubtitle").textContent = isMr
+      ? "SMT व PM e-Bus सेवा • लाइव्ह वेळा, थांबे, महाविद्यालये आणि रुग्णालये"
+      : "SMT & PM e-Bus Sewa • Live Departures, Stops, Colleges & Hospitals";
+    document.getElementById("badgeShifts").textContent = isMr
+      ? "सत्र: सकाळी ६:०० ते २:०० व दुपारी २:०० ते १०:००"
+      : "Shifts: 6:00 AM – 2:00 PM & 2:00 PM – 10:00 PM";
+    document.getElementById("badgeFare").textContent = isMr
+      ? "तिकीट दर: ₹१० – ₹६५"
+      : "Fare: ₹10 – ₹65";
+    document.getElementById("badgeRoutes").textContent = isMr
+      ? "१६ दुहेरी मार्ग • लाइव्ह वेळा"
+      : "16 Two-Way Routes • Live Countdowns";
+    document.getElementById("searchBox").placeholder = isMr
+      ? "बस क्रमांक, थांबा, कॉलेज, हॉस्पिटल शोधा (उदा. ७, ८, ३०, ४१, ६५, रेल्वे स्टेशन)..."
+      : "Search route no., stop, college, hospital (e.g., 7, 8, 30, 41, 65, Gharkul, Railway Station, WIT)...";
+    document.getElementById("tabAll").textContent = isMr ? "सर्व (१६)" : "All (16)";
+    document.getElementById("tabUrban").textContent = isMr ? "शहरी (९)" : "Urban (9)";
+    document.getElementById("tabRural").textContent = isMr ? "ग्रामीण (७)" : "Rural (7)";
+
+    updateClock();
+    renderRoutes();
+  }
+
+  function renderRoutes() {
+    const now = new Date();
+    const query = (document.getElementById("searchBox").value || "").trim().toLowerCase();
+    const grid = document.getElementById("routeGrid");
+
+    const filtered = routes.filter((r) => {
+      const matchesType = currentFilter === "all" || r.type === currentFilter;
+      if (!matchesType) return false;
+      if (!query) return true;
+
+      const haystack = [
+        r.no,
+        r.fromEn, r.toEn, r.fromMr, r.toMr,
+        ...(r.stopsEn || []),
+        ...(r.stopsMr || [])
+      ].join(" ").toLowerCase();
+
+      return haystack.includes(query);
+    });
+
+    document.getElementById("resultCount").textContent = currentLang === "en"
+      ? `Showing ${filtered.length} of ${routes.length} routes`
+      : `${routes.length} पैकी ${filtered.length} मार्ग दिसत आहेत`;
+
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="empty">${currentLang === "en" ? "No matching bus routes found." : "कोणताही बस मार्ग आढळला नाही."}</div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map((r) => {
+      const isRev = !!reversedState[r.no];
+      const baseFrom = currentLang === "en" ? r.fromEn : r.fromMr;
+      const baseTo = currentLang === "en" ? r.toEn : r.toMr;
+      const from = isRev ? baseTo : baseFrom;
+      const to = isRev ? baseFrom : baseTo;
+
+      const rawStops = currentLang === "en" ? r.stopsEn : r.stopsMr;
+      const orderedStops = isRev ? [...rawStops].reverse() : rawStops;
+      const stops = orderedStops.join(` ${WAY_ICON} `);
+
+      const activeDepartures = (isRev && r.returnDepartures24) ? r.returnDepartures24 : r.departures24;
+      const swapLabel = currentLang === "en" ? "⇄ Reverse Direction" : "⇄ उलट दिशा पहा";
+      const estNote = isRev
+        ? `<div class="est-note">${
+            currentLang === "en"
+              ? "ⓘ Estimated return departure based on ~2-hour round-trip cycle between origin trips."
+              : "ⓘ दोन फेऱ्यांमधील २ तासांच्या चक्रावर आधारित अंदाजे परतीची वेळ."
+          }</div>`
+        : "";
+
+      const typeLabel = r.type === "urban"
+        ? (currentLang === "en" ? "Urban" : "शहरी")
+        : (currentLang === "en" ? "Rural" : "ग्रामीण");
+      const typeClass = r.type === "urban" ? "type-urban" : "type-rural";
+      const nextInfo = getNextDepartureInfo(activeDepartures, now);
+      const bannerClass = nextInfo.status === "now"
+        ? "live-banner live-now"
+        : nextInfo.status === "soon"
+          ? "live-banner live-soon"
+          : "live-banner live-later";
+
+      const showDot = nextInfo.status === "now" || nextInfo.status === "soon";
+      const bannerContent = showDot
+        ? `<span class="status-indicator"><span class="status-dot"></span><span>${nextInfo.text}</span></span>`
+        : `<span>${nextInfo.text}</span>`;
+
+      const chipsHtml = activeDepartures.map((t24) => {
+        const state = getChipState(t24, now, nextInfo.nextTime24);
+        return `<span class="${state.cls}"><strong>${format12Hour(t24)}</strong> <span>(${state.tag})</span></span>`;
+      }).join("");
+
+      return `
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <span class="route-pill">${currentLang === "en" ? "Route" : "मार्ग"} ${r.no}</span>
+              <span class="type-pill ${typeClass}">${typeLabel}</span>
+            </div>
+            <div class="right-meta">
+              <span class="bus-count">${r.buses} ${currentLang === "en" ? (r.buses > 1 ? "Buses" : "Bus") : "बस"}</span>
+              <button class="swap-btn" onclick="toggleDirection('${r.no}')">${swapLabel}</button>
+            </div>
+          </div>
+
+          <div class="route-title">${from} ${WAY_ICON} ${to}</div>
+          <div class="stops"><strong>${currentLang === "en" ? "Stops:" : "थांबे:"}</strong> ${stops}</div>
+
+          <div class="${bannerClass}">
+            ${bannerContent}
+          </div>
+
+          <div class="schedule-list">${chipsHtml}</div>
+          ${estNote}
+        </article>
+      `;
+    }).join("");
+  }
+
+  function tick() {
+    updateClock();
+    renderRoutes();
+  }
+
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>
